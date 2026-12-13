@@ -14,8 +14,10 @@
     "test": "node --test test/*.test.js",
     "icons": "python3 scripts/make-icons.py",
     "pack:mac": "electron-builder --mac --dir --arm64",
+    "install:mac": "npm run pack:mac && (pkill -x Murmur; sleep 1; true) && ditto dist/mac-arm64/Murmur.app /Applications/Murmur.app && open /Applications/Murmur.app",
     "build:mac": "electron-builder --mac dmg --arm64",
-    "build:win": "electron-builder --win nsis --x64"
+    "build:win": "electron-builder --win nsis --x64",
+    "sign-cert": "sh scripts/make-signing-cert.sh"
   },
   "dependencies": {
     "sherpa-onnx-node": "2.0.2",
@@ -47,6 +49,7 @@
       "node_modules/sherpa-onnx-linux-*/**",
       "node_modules/uiohook-napi/**"
     ],
+    "afterSign": "scripts/sign-local.js",
     "mac": {
       "icon": "assets/icon.png",
       "identity": "-",

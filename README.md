@@ -36,6 +36,15 @@ npm run build:mac   # .dmg in dist/ (Apple Silicon)
 npm run build:win   # installer in dist/
 ```
 
+### Keep macOS permissions across rebuilds
+
+An ad hoc signed app looks like a new app to macOS after every rebuild, so Accessibility, Microphone and the other permissions get reset. Create a local signing certificate once, and every build is signed with it:
+
+```bash
+npm run sign-cert     # one time: adds "Murmur Local Signing" to your login keychain
+npm run install:mac   # build, copy to /Applications and open
+```
+
 ## The speech model
 
 If Closed Cluely already downloaded a Parakeet model on this computer, Murmur finds it in Closed Cluely's app-data folder and uses it, so nothing is downloaded. Otherwise the **Model** page downloads it once (about 480 MB) from the sherpa-onnx releases on GitHub.
