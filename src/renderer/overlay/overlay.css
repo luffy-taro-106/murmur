@@ -55,8 +55,9 @@ html, body {
 #pill.idle.hidden { opacity: 0; transform: translateY(6px); }
 
 /* ---------- hover: what to press ---------- */
-#pill.idle.hover { width: auto; height: 36px; padding: 0 14px 0 4px; background: var(--glass); }
-#pill.idle.hover .start, #pill.idle.hover .hint { display: flex; }
+#pill.idle.hover { width: auto; height: 36px; padding: 0 5px 0 4px; background: var(--glass); }
+#pill.idle.hover .start, #pill.idle.hover .hint, #pill.idle.hover .source { display: flex; }
+#pill.idle.hover .source { width: auto; padding: 0 4px 0 6px; height: 28px; margin-left: 2px; border-left: 1px solid rgba(255,255,255,0.1); border-radius: 0 999px 999px 0; }
 .hint { align-items: center; color: var(--muted); font-size: 12.5px; letter-spacing: 0.01em; }
 .hint kbd {
   font: 600 11.5px/1 inherit; color: var(--text);
@@ -113,6 +114,36 @@ html, body {
 .source:hover { background: rgba(255, 255, 255, 0.1); }
 .source svg { display: none; width: 17px; height: 17px; }
 .source-mic .source .i-mic, .source-system .source .i-system, .source-both .source .i-both { display: block; }
+.source .chev { display: none; width: 12px; height: 12px; margin-left: 1px; color: var(--muted); transition: transform 160ms var(--ease); }
+#pill.idle.hover .source .chev { display: block; }
+#pill.menu-open .source .chev { transform: rotate(180deg); }
+#pill.menu-open .source { background: rgba(255, 255, 255, 0.1); }
+
+/* ---------- input menu above the bar ---------- */
+#menu {
+  pointer-events: auto; width: 270px; max-height: 300px; overflow-y: auto; padding: 6px;
+  border-radius: 14px; background: rgba(22, 22, 26, 0.94); border: 1px solid var(--edge);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  display: none; opacity: 0; transform: translateY(6px) scale(0.98); transform-origin: bottom center;
+  transition: opacity 140ms ease, transform 180ms var(--ease);
+}
+#menu.show { display: block; }
+#menu.in { opacity: 1; transform: none; }
+#menu h6 { margin: 6px 8px 4px; font: 600 10.5px/1 inherit; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+#menu h6:not(:first-child) { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+#menu button {
+  appearance: none; border: 0; background: transparent; color: var(--text); width: 100%;
+  display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 8px;
+  font: 500 12.5px/1.2 inherit; text-align: left; cursor: pointer;
+}
+#menu button:hover { background: rgba(255, 255, 255, 0.09); }
+#menu button svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+#menu button svg .stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#menu button .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu button .tick { width: 14px; height: 14px; color: #5ee29a; visibility: hidden; }
+#menu button[aria-checked="true"] .tick { visibility: visible; }
+#menu .note { padding: 6px 8px; font-size: 11.5px; line-height: 1.35; color: var(--muted); white-space: normal; }
 
 /* ---------- level meter ---------- */
 .bars { align-items: center; gap: 2.5px; height: 24px; }

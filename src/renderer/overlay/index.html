@@ -8,6 +8,7 @@
 <body>
   <div id="dock">
     <div id="live" aria-live="polite"><span></span></div>
+    <div id="menu" role="menu" aria-label="Audio input"></div>
     <div id="pill" class="idle source-mic" role="status" aria-live="polite">
       <!-- hover hint -->
       <button class="btn round start" data-action="toggle" title="Start hands-free dictation" aria-label="Start hands-free dictation">
@@ -19,10 +20,11 @@
       <button class="btn round cancel" data-action="cancel" title="Cancel (Esc)" aria-label="Cancel">
         <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" class="stroke"/></svg>
       </button>
-      <button class="btn source" data-action="source" title="Switch what Murmur listens to" aria-label="Switch source">
+      <button class="btn source" data-action="source" title="Choose audio input" aria-label="Choose audio input" aria-haspopup="menu">
         <svg class="i-mic" viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Z"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20" class="stroke"/></svg>
         <svg class="i-system" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" class="stroke"/></svg>
         <svg class="i-both" viewBox="0 0 24 24"><path d="M9 13a2.6 2.6 0 0 0 2.6-2.6V6.6a2.6 2.6 0 1 0-5.2 0v3.8A2.6 2.6 0 0 0 9 13Z"/><path d="M4.5 10.5a4.5 4.5 0 0 0 9 0M9 15v3" class="stroke"/><path d="M16 9a3.2 3.2 0 0 1 0 5M18.3 7a6.2 6.2 0 0 1 0 9" class="stroke"/></svg>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" class="stroke"/></svg>
       </button>
       <div class="bars" aria-hidden="true"></div>
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>

@@ -26,8 +26,9 @@ function render() {
   const phase = s.phase === 'source' ? 'source-flash' : s.phase;
   cls.push(phase);
   if (s.mode === 'handsfree') cls.push('handsfree');
+  if (menuOpen) cls.push('menu-open');
   if (phase === 'idle') {
-    if (hovering) cls.push('hover');
+    if (hovering || menuOpen) cls.push('hover');
     if (!s.showIdle && !hovering) cls.push('hidden');
   }
   pill.className = cls.join(' ');
@@ -43,6 +44,8 @@ function render() {
   };
   messageEl.textContent = messages[phase] || '';
   pill.title = phase === 'error' ? 'Open Murmur' : '';
+  sourceBtn.title = `Listening to: ${s.sourceName || 'Microphone'}${s.source !== 'system' ? ` (${s.micLabel || 'default microphone'})` : ''}. Click to change.`;
+  if (menuOpen) renderMenu();
 
   clearInterval(timerHandle);
   if (phase === 'recording' && s.mode === 'handsfree') {
@@ -85,18 +88,105 @@ function paintBars() {
 }
 requestAnimationFrame(paintBars);
 
+// --------------------------------------------------------- input menu ---
+// Opens above the bar from the source button: what to listen to, and which mic.
+const menuEl = document.getElementById('menu');
+const sourceBtn = pill.querySelector('.source');
+const ICON = {
+  mic: pill.querySelector('.i-mic').outerHTML,
+  system: pill.querySelector('.i-system').outerHTML,
+  both: pill.querySelector('.i-both').outerHTML
+};
+const TICK = '<svg class="tick" viewBox="0 0 24 24"><path d="m6.5 12.5 3.6 3.5 7.4-8" class="stroke"/></svg>';
+const SOURCES = [['mic', 'Microphone'], ['system', 'System audio'], ['both', 'Mic + system']];
+let menuOpen = false;
+let mics = [];
+let closeTimer = null;
+
+const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+async function loadMics() {
+  const list = await window.MurmurCapture.devices();
+  mics = list.filter(d => d.label && !window.MurmurCapture.isLoopback(d.label) && d.deviceId !== 'default');
+  if (menuOpen) renderMenu();
+}
+
+function renderMenu() {
+  const s = state;
+  const item = (attrs, checked, icon, label) =>
+    `<button role="menuitemradio" aria-checked="${checked}" ${attrs}>${icon}<span class="label">${esc(label)}</span>${TICK}</button>`;
+  let html = '<h6>Listen to</h6>' + SOURCES.map(([id, name]) =>
+    item(`data-source="${id}"`, (s.source || 'mic') === id, ICON[id], name)).join('');
+  if ((s.source || 'mic') !== 'system') {
+    const chosen = s.micLabel || '';
+    html += '<h6>Microphone</h6>' + item('data-mic=""', !chosen, ICON.mic, 'System default');
+    for (const d of mics) html += item(`data-mic="${esc(d.label)}"`, chosen === d.label, ICON.mic, d.label);
+    if (chosen && !mics.some(d => d.label === chosen)) html += item(`data-mic="${esc(chosen)}"`, true, ICON.mic, `${chosen} (not connected)`);
+    if (!mics.length) html += '<div class="note">Microphone names appear after Murmur is allowed to use the microphone.</div>';
+  }
+  if (['recording', 'starting', 'transcribing'].includes(s.phase)) html += '<div class="note">Changes apply from your next dictation.</div>';
+  menuEl.innerHTML = html;
+}
+
+function openMenu() {
+  menuOpen = true; clearTimeout(closeTimer);
+  renderMenu(); loadMics();
+  menuEl.classList.add('show');
+  requestAnimationFrame(() => menuEl.classList.add('in'));
+  render();
+}
+
+function closeMenu() {
+  if (!menuOpen) return;
+  menuOpen = false; clearTimeout(closeTimer);
+  menuEl.classList.remove('in', 'show');
+  render();
+}
+
+navigator.mediaDevices?.addEventListener?.('devicechange', () => { if (menuOpen) loadMics(); });
+
+menuEl.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  event.stopPropagation();
+  if (button.dataset.source !== undefined) window.murmur.set({ source: button.dataset.source });
+  else if (button.dataset.mic !== undefined) window.murmur.set({ micLabel: button.dataset.mic });
+  closeMenu();
+});
+
 // -------------------------------------------------------------- input ---
-pill.addEventListener('mouseenter', () => { hovering = true; window.murmur.mouse(true); render(); });
-pill.addEventListener('mouseleave', () => { hovering = false; window.murmur.mouse(false); render(); });
+// The window is click-through except while the pointer is over the bar or its menu.
+function setHot(hot) {
+  if (hot) clearTimeout(closeTimer);
+  if (hot === hovering) return;
+  hovering = hot;
+  window.murmur.mouse(hot);
+  if (!hot && menuOpen) closeTimer = setTimeout(closeMenu, 450);
+  render();
+}
+document.addEventListener('mouseover', event => setHot(!!event.target.closest?.('#pill, #menu')));
+document.documentElement.addEventListener('mouseleave', () => setHot(false));
+
 pill.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
-  if (button) { event.stopPropagation(); window.murmur.action(button.dataset.action); return; }
+  if (button) {
+    event.stopPropagation();
+    if (button.dataset.action === 'source') { menuOpen ? closeMenu() : openMenu(); return; }
+    window.murmur.action(button.dataset.action);
+    return;
+  }
   if (state.phase === 'error') window.murmur.action('open');
   else if (state.phase === 'idle') window.murmur.action('toggle');
 });
 
 // ------------------------------------------------------------- capture ---
-window.murmur.onState(next => { state = next; render(); });
+window.murmur.onState(next => {
+  const phaseChanged = next.phase !== state.phase;
+  state = next;
+  // Starting or finishing a dictation closes the menu, except the short "source changed" flash it caused.
+  if (phaseChanged && menuOpen && !['idle', 'source'].includes(next.phase) && !hovering) closeMenu();
+  render();
+});
 window.murmur.onLive(text => { live = text || ''; renderLive(); });
 
 window.murmur.onStart(async next => {

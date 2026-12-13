@@ -57,6 +57,7 @@ function publicBar() {
     handsFreeLabel: acceleratorLabel(store.settings.handsFreeShortcut),
     showIdle: store.settings.showIdleBar,
     sounds: store.settings.sounds,
+    micLabel: store.settings.micLabel || '',
     platform: process.platform
   };
 }
@@ -281,7 +282,8 @@ function acceleratorLabel(accelerator = '') {
 }
 
 // -------------------------------------------------------------- windows ---
-const OVERLAY_W = 460, OVERLAY_H = 150;
+// Tall enough for the input menu that opens above the bar; the empty part is transparent and click-through.
+const OVERLAY_W = 460, OVERLAY_H = 400;
 
 function createOverlay() {
   overlay = new BrowserWindow({
@@ -485,6 +487,16 @@ function wireIpc() {
     else if (action === 'cancel') cancelDictation();
     else if (action === 'source') cycleSource();
     else if (action === 'open') openHub('home');
+  });
+  // The bar's input menu: what to listen to, and which microphone.
+  ipcMain.on('bar:set', (_e, patch) => {
+    if (!patch || typeof patch !== 'object') return;
+    if (typeof patch.source === 'string') return setSource(patch.source);
+    if (typeof patch.micLabel === 'string') {
+      store.setSettings({ micLabel: patch.micLabel });
+      if (!busy()) flash('source', patch.micLabel || 'Default microphone', 1200); else setBar({});
+      pushHub();
+    }
   });
 
   // --- from the hub

@@ -12,5 +12,6 @@ contextBridge.exposeInMainWorld('murmur', {
   stopped: id => ipcRenderer.send('rec:stopped', { id }),
   ended: id => ipcRenderer.send('rec:ended', { id }),
   mouse: interactive => ipcRenderer.send('bar:mouse', interactive),
-  action: name => ipcRenderer.send('bar:action', name)
+  action: name => ipcRenderer.send('bar:action', name),
+  set: patch => ipcRenderer.send('bar:set', patch)
 });
