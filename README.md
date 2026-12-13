@@ -8,7 +8,7 @@ Speech-to-text runs **on your computer** with NVIDIA Parakeet TDT 0.6B through s
 
 - **Push-to-talk:** hold the key (Right Option on a Mac, Right Ctrl on Windows), talk, let go. The text is pasted where your cursor is.
 - **Hands-free:** double-tap the key, or press `Ctrl+Alt+Space` (`⌃⌥Space` on a Mac). Tap the key again, press the shortcut again, or click ■ on the bar to finish. `Esc` cancels.
-- **Two inputs, switchable any time** (`Ctrl+Alt+M`, the icon on the bar, or the Home page):
+- **Two inputs, switchable any time** (`Ctrl+Alt+M`, the input menu on the floating bar, Settings → Audio, or the Home page). You can also pick which microphone to use:
   - **Microphone:** what you say.
   - **System audio:** sound playing on the laptop, like a video, a call or a lecture, captured inside the laptop the way Closed Cluely does it.
   - **Both** at once.
@@ -18,31 +18,153 @@ Speech-to-text runs **on your computer** with NVIDIA Parakeet TDT 0.6B through s
 - **History and stats:** every dictation is searchable and copyable, with words today, words per minute and time saved. Everything is stored only on this computer.
 - **Transcribes while you talk:** you see your words live above the bar, and the text is usually ready the instant you let go (see below). In hands-free mode each finished sentence is typed straight away, so long dictations appear as you go.
 
-## Run it
+## Install on a Mac (step by step)
 
-Needs Node.js 20 or newer.
+Murmur runs on Apple Silicon Macs (M1 and later). These steps build it from source and install it into **Applications** like any other app.
+
+### 1. What you need
+
+- **Node.js 22 or newer.** Check with `node -v`. Get it from [nodejs.org](https://nodejs.org) or `brew install node`.
+- **Git** (comes with the Xcode Command Line Tools: `xcode-select --install`).
+- About **1.5 GB** of free space: ~500 MB for the app and its tools, ~480 MB for the speech model.
+
+### 2. Get the code
 
 ```bash
+git clone https://github.com/luffy-taro-106/murmur.git
+cd murmur
 npm install
-npm start          # or: npm run dev  (opens the main window on start)
 ```
 
-Murmur lives in the menu bar (Mac) or system tray (Windows). The first launch opens a short setup checklist.
+`npm install` also fetches the native modules for speech (sherpa-onnx) and the keyboard listener (uiohook-napi). Electron's own binary is downloaded the first time it runs.
 
-To build an installable app:
+### 3. Create the signing certificate (one time per Mac)
+
+```bash
+npm run sign-cert
+```
+
+This adds a self-signed certificate called **Murmur Local Signing** to your login keychain. Every build is signed with it, so macOS recognises each rebuilt Murmur as the *same* app and keeps the permissions you gave it. Without it, builds get a throwaway ("ad hoc") signature and macOS forgets every permission after each rebuild.
+
+It is only used on your Mac, never leaves the keychain, and isn't an Apple developer certificate (so the app is not notarised and is meant for your own machine). If macOS asks whether `codesign` may use the key the first time you build, click **Always Allow**.
+
+### 4. Build and install
+
+```bash
+npm run install:mac
+```
+
+This builds `dist/mac-arm64/Murmur.app`, quits any running Murmur, copies the app to `/Applications/Murmur.app` and opens it. Run the same command again whenever you change the code.
+
+Murmur has **no Dock icon**: it lives in the **menu bar** (top right). Click the icon there to open the main window. You can also open it from Spotlight or Launchpad like any other app.
+
+### 5. Give it permissions
+
+Open **System Settings → Privacy & Security** and allow Murmur in each of these:
+
+| Permission | Needed for | How |
+| --- | --- | --- |
+| **Accessibility** (on newer macOS: *Device Control and Data Access*) | Hearing the push-to-talk key and pasting into other apps. **Required.** | Click **+**, choose **Applications → Murmur**, turn it on. |
+| **Input Monitoring** | Hearing the push-to-talk key (some macOS versions ask for this too). | Same: **+** → Murmur → on. Allow it if macOS asks. |
+| **Microphone** | Hearing you. **Required.** | macOS asks the first time you dictate. Click **Allow**. |
+| **Screen & System Audio Recording** | Only for the *System audio* input. | **+** → Murmur → on, then **Quit & Reopen**. |
+
+Murmur checks for Accessibility every 2 seconds and starts listening for the key as soon as it's allowed, so you don't have to restart it. After changing Input Monitoring or Screen Recording, quit Murmur from its menu bar icon and open it again.
+
+Shortcut commands to open each page:
+
+```bash
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+```
+
+### 6. Get the speech model
+
+Open Murmur's main window → **Model** and download a model once (about 480 MB). If Closed Cluely already downloaded one on this Mac, Murmur uses that copy and there's nothing to download (see [The speech model](#the-speech-model)).
+
+### 7. Dictate
+
+1. Click into any text box (Notes, Slack, a browser, your editor).
+2. **Hold Right Option ⌥**, speak, and let go. The text is typed where your cursor is.
+3. A quick single tap does nothing. **Double-tap** Right Option for hands-free mode; tap again to finish. `Esc` cancels.
+
+### Choosing the audio input
+
+You can change what Murmur listens to in two places:
+
+- **On the floating bar:** hover the small bar at the bottom of the screen and click the mic icon with the arrow on its right end (or the input icon while recording). A menu opens above the bar:
+  - **Listen to:** Microphone, System audio, or Mic + system.
+  - **Microphone:** System default or a specific mic (MacBook mic, AirPods, a USB mic…). Loopback devices such as BlackHole aren't listed here.
+  - While recording, a change applies from your next dictation.
+- **In the main window:** **Settings → Audio** has the same choices, plus a microphone level test and the system-audio device.
+
+`⌃⌥M` cycles Microphone → System audio → Both from anywhere. Both places save to the same settings.
+
+### Updating
+
+```bash
+cd murmur
+git pull
+npm install
+npm run install:mac
+```
+
+Your permissions stay, because the build is signed with the same certificate.
+
+### Run from source without installing
+
+```bash
+npm start          # or: npm run dev  (also opens the main window)
+```
+
+When run this way macOS sees the app as **Electron**, not Murmur, so the permissions above have to be given to Electron instead.
+
+### Other builds
 
 ```bash
 npm run build:mac   # .dmg in dist/ (Apple Silicon)
-npm run build:win   # installer in dist/
+npm run build:win   # Windows installer in dist/
 ```
 
-### Keep macOS permissions across rebuilds
+## Troubleshooting
 
-An ad hoc signed app looks like a new app to macOS after every rebuild, so Accessibility, Microphone and the other permissions get reset. Create a local signing certificate once, and every build is signed with it:
+**Holding Right Option does nothing.**
+1. Check the log (see below). `"accessibility":"denied"` or `waiting for accessibility permission` means macOS isn't letting Murmur see the keyboard.
+2. If Murmur is switched **on** in Accessibility but the log still says denied, the entry belongs to an older, differently signed copy of Murmur. Reset it and add Murmur again:
+   ```bash
+   tccutil reset Accessibility dev.local.murmur
+   tccutil reset ListenEvent dev.local.murmur
+   ```
+   Then in Accessibility click **+** → **Applications → Murmur** → turn it on. This is a one-time fix after switching to the signing certificate.
+3. Make sure you **hold** the key for at least a third of a second. A short tap is ignored on purpose.
+4. Another app may be using Right Option. Pick a different key in **Settings → Record key** (a spare F-key works well).
+
+**"Download Parakeet … first" on the bar.** Open **Model** in the main window and download a model.
+
+**"Microphone access is off".** Turn on Murmur in **Privacy & Security → Microphone**. If it isn't listed, run `tccutil reset Microphone dev.local.murmur`, then hold the key again and click **Allow**.
+
+**"… isn't connected".** The microphone you picked is unplugged. Choose another one from the bar's input menu or in **Settings → Audio**.
+
+**"Can't hear system audio yet".** Allow Murmur under **Screen & System Audio Recording** and reopen it, or install BlackHole (see [Permissions](#permissions)).
+
+**The text doesn't appear in the app.** Accessibility is needed for pasting too. Some apps block pasted input in password fields; that's expected.
+
+**Permissions reset after every rebuild.** The signing certificate is missing. Run `npm run sign-cert`, rebuild with `npm run install:mac`, then do the `tccutil reset` step above once. The build log should say `signed with stable local identity "Murmur Local Signing"`.
+
+### The log
+
+Murmur writes a short diagnostic log to:
+
+```
+~/Library/Application Support/Murmur/murmur.log
+```
+
+It records startup, permission status, whether the key listener started, presses and releases of the record key, and errors. No other keys and no dictated text are written.
 
 ```bash
-npm run sign-cert     # one time: adds "Murmur Local Signing" to your login keychain
-npm run install:mac   # build, copy to /Applications and open
+tail -20 ~/Library/Application\ Support/Murmur/murmur.log
 ```
 
 ## The speech model
@@ -56,14 +178,11 @@ The **Speed test** button on the Model page runs a sample clip so you can see ho
 
 ## Permissions
 
-**macOS**
+**macOS:** see [step 5](#5-give-it-permissions) above. For system audio you can also use BlackHole instead of Screen & System Audio Recording, as Closed Cluely does:
 
-1. **Microphone:** asked on first use.
-2. **Accessibility:** System Settings → Privacy & Security → Accessibility → turn on Murmur. This lets it paste into other apps and hear the push-to-talk key. Reopen Murmur after turning it on.
-3. **System audio** (only if you use it): on macOS 14.2 or later, allow Murmur under **Screen & System Audio Recording**. If you'd rather use BlackHole, as Closed Cluely does:
-   1. Install [BlackHole 2ch](https://existential.audio/blackhole/).
-   2. In **Audio MIDI Setup**, create a **Multi-Output Device** with your speakers or headphones plus BlackHole 2ch.
-   3. Choose it as the output in **System Settings → Sound**. Murmur picks BlackHole up automatically.
+1. Install [BlackHole 2ch](https://existential.audio/blackhole/).
+2. In **Audio MIDI Setup**, create a **Multi-Output Device** with your speakers or headphones plus BlackHole 2ch.
+3. Choose it as the output in **System Settings → Sound**. Murmur picks BlackHole up automatically.
 
 **Windows**
 

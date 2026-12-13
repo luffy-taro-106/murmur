@@ -62,7 +62,21 @@ function publicBar() {
   };
 }
 
+// A small diagnostic log in the app's data folder (murmur.log): startup, permissions,
+// the record key's presses and releases, and errors. Other keys are never written.
+let logFile = null;
+function dlog(...parts) {
+  try {
+    if (!logFile) {
+      logFile = path.join(app.getPath('userData'), 'murmur.log');
+      if (fs.existsSync(logFile) && fs.statSync(logFile).size > 512 * 1024) fs.renameSync(logFile, logFile + '.1');
+    }
+    fs.appendFileSync(logFile, `${new Date().toISOString()} ${parts.map(p => typeof p === 'string' ? p : JSON.stringify(p)).join(' ')}\n`);
+  } catch {}
+}
+
 function flash(phase, message = '', ms = 1400) {
+  if (phase === 'error') dlog('error', message);
   clearTimeout(phaseTimer);
   setBar({ phase, message });
   phaseTimer = setTimeout(() => setBar({ phase: 'idle', message: '' }), ms);
@@ -222,12 +236,15 @@ function wireHotkeys() {
   hotkeys.setKey(store.settings.pttKey);
   hotkeys.doubleTap = store.settings.doubleTapHandsFree;
 
+  dlog('hotkeys', { available: hotkeys.available(), loadError: hotkeys.loadError(), key: store.settings.pttKey });
   hotkeys.on('press', () => {
+    dlog('key press', { phase: bar.phase });
     if (bar.phase === 'recording' && current?.mode === 'handsfree') finishDictation();
     else if (!busy()) startDictation('ptt');
   });
-  hotkeys.on('release', () => { if (current?.mode === 'ptt') finishDictation(); });
+  hotkeys.on('release', () => { dlog('key release'); if (current?.mode === 'ptt') finishDictation(); });
   hotkeys.on('tap', () => {
+    dlog('key tap (too short to record)');
     // A single short tap is not a dictation (Wispr Flow behaves the same way).
     if (current?.mode === 'ptt' && bar.phase !== 'transcribing') cancelDictation('');
   });
@@ -252,12 +269,14 @@ function startHookWhenAllowed() {
     clearInterval(trustTimer);
     trustTimer = setInterval(() => {
       if (systemPreferences.isTrustedAccessibilityClient(false)) {
-        clearInterval(trustTimer); hotkeys.start(); pushHub();
+        clearInterval(trustTimer); hotkeys.start(); dlog('accessibility granted; hook started', hotkeys.started, hotkeys.startError || ''); pushHub();
       }
     }, 2000);
+    dlog('waiting for accessibility permission');
     return;
   }
   hotkeys.start();
+  dlog('hook started', hotkeys.started, hotkeys.startError || '');
 }
 
 function registerShortcuts() {
@@ -614,6 +633,7 @@ function closedCluelyModelDirs() {
 
 app.whenReady().then(async () => {
   if (mac) app.dock?.hide();
+  dlog('start', { version: app.getVersion(), packaged: app.isPackaged, exe: process.execPath });
   store = new Store(app.getPath('userData'));
   speech = new Speech({
     directory: path.join(app.getPath('userData'), 'models'),
@@ -629,6 +649,7 @@ app.whenReady().then(async () => {
   screen.on('display-metrics-changed', placeOverlay);
   speech.warmup(store.settings.model).catch(() => {});
 
+  dlog('permissions', permissions());
   if (SELFTEST) { runSelftest(); return; }
   if (!store.settings.onboarded || process.argv.includes('--dev')) openHub(store.settings.onboarded ? 'home' : 'setup');
   if (mac && systemPreferences.getMediaAccessStatus('microphone') === 'not-determined') {
