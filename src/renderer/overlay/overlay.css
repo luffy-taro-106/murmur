@@ -1,0 +1,139 @@
+:root {
+  --glass: rgba(17, 17, 20, 0.86);
+  --glass-idle: rgba(17, 17, 20, 0.55);
+  --edge: rgba(255, 255, 255, 0.14);
+  --text: rgba(255, 255, 255, 0.94);
+  --muted: rgba(255, 255, 255, 0.58);
+  --accent: #ffffff;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: transparent;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: var(--text); user-select: none; -webkit-user-select: none; cursor: default;
+}
+
+#dock { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+
+/* live caption above the bar while you talk */
+#live {
+  max-width: 440px; padding: 7px 12px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--edge);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  font-size: 13px; line-height: 18px; color: var(--text); font-weight: 450;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 200ms var(--ease);
+}
+#live.show { opacity: 1; transform: none; }
+
+#pill {
+  pointer-events: auto;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 6px; min-width: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  transition: width 260ms var(--ease), height 260ms var(--ease), padding 260ms var(--ease),
+              background-color 200ms ease, opacity 200ms ease, transform 260ms var(--ease);
+  overflow: hidden; white-space: nowrap;
+}
+
+.source-system { --accent: #8ec5ff; }
+.source-both { --accent: #c9b2ff; }
+
+/* everything is hidden by default; each state shows its own parts */
+#pill > * { display: none; }
+
+/* ---------- idle: a small resting pill ---------- */
+#pill.idle { width: 44px; height: 9px; padding: 0; background: var(--glass-idle); box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+#pill.idle.hidden { opacity: 0; transform: translateY(6px); }
+
+/* ---------- hover: what to press ---------- */
+#pill.idle.hover { width: auto; height: 36px; padding: 0 14px 0 4px; background: var(--glass); }
+#pill.idle.hover .start, #pill.idle.hover .hint { display: flex; }
+.hint { align-items: center; color: var(--muted); font-size: 12.5px; letter-spacing: 0.01em; }
+.hint kbd {
+  font: 600 11.5px/1 inherit; color: var(--text);
+  padding: 4px 7px; margin: 0 2px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- recording ---------- */
+#pill.recording, #pill.starting { padding: 0 12px 0 10px; }
+#pill.recording .source, #pill.starting .source,
+#pill.recording .bars, #pill.starting .bars { display: flex; }
+#pill.recording.handsfree, #pill.starting.handsfree { padding: 0 5px; }
+#pill.handsfree.recording .cancel, #pill.handsfree.recording .stop,
+#pill.handsfree.recording .timer,
+#pill.handsfree.starting .cancel { display: flex; }
+#pill.starting .bars { opacity: 0.35; }
+
+/* ---------- transcribing ---------- */
+#pill.transcribing { padding: 0 14px 0 10px; }
+#pill.transcribing .source, #pill.transcribing .dots, #pill.transcribing .message { display: flex; }
+
+/* ---------- results ---------- */
+#pill.done, #pill.empty, #pill.cancelled, #pill.error, #pill.source-flash { padding: 0 14px 0 10px; }
+#pill.done .check, #pill.done .message { display: flex; }
+#pill.empty .message, #pill.cancelled .message { display: flex; color: var(--muted); }
+#pill.error { background: rgba(48, 16, 18, 0.9); border-color: rgba(255, 120, 120, 0.3); cursor: pointer; }
+#pill.error .message { display: flex; color: #ffd1d1; }
+#pill.error::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: #ff6b6b; flex: none; box-shadow: 0 0 10px #ff6b6b; }
+#pill.source-flash .source, #pill.source-flash .message { display: flex; }
+
+.message { align-items: center; font-size: 12.5px; max-width: 380px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- buttons ---------- */
+.btn {
+  -webkit-app-region: no-drag; appearance: none; border: 0; padding: 0; margin: 0;
+  background: transparent; color: var(--text); cursor: pointer;
+  align-items: center; justify-content: center; flex: none;
+  transition: background-color 120ms ease, transform 120ms ease, color 120ms ease;
+}
+.btn svg { width: 18px; height: 18px; fill: currentColor; }
+.btn svg .stroke, .check svg .stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn:active { transform: scale(0.92); }
+.round { width: 28px; height: 28px; border-radius: 50%; }
+.round:hover { background: rgba(255, 255, 255, 0.12); }
+.start { color: var(--text); }
+.start svg { width: 17px; height: 17px; }
+.cancel { color: var(--muted); }
+.cancel svg { width: 15px; height: 15px; }
+.stop { background: #ff4f5e; color: #fff; }
+.stop:hover { background: #ff6874; }
+.stop svg { width: 16px; height: 16px; }
+
+.source { width: 22px; height: 22px; border-radius: 6px; color: var(--accent); }
+.source:hover { background: rgba(255, 255, 255, 0.1); }
+.source svg { display: none; width: 17px; height: 17px; }
+.source-mic .source .i-mic, .source-system .source .i-system, .source-both .source .i-both { display: block; }
+
+/* ---------- level meter ---------- */
+.bars { align-items: center; gap: 2.5px; height: 24px; }
+.bars i {
+  display: block; width: 3px; height: 3px; border-radius: 2px; background: var(--accent);
+  opacity: 0.95; transition: height 70ms linear;
+}
+
+.timer { align-items: center; font: 500 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); min-width: 32px; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+
+/* ---------- transcribing dots ---------- */
+.dots { align-items: center; gap: 4px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: bounce 900ms ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 120ms; }
+.dots i:nth-child(3) { animation-delay: 240ms; }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+.check { align-items: center; color: #5ee29a; }
+.check svg { width: 18px; height: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #pill, .bars i { transition: none; }
+  .dots i { animation: none; opacity: 0.8; }
+}

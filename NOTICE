@@ -1,0 +1,16 @@
+Murmur 0.1
+Local voice dictation for macOS and Windows.
+
+The on-device speech pipeline (model list, sherpa-onnx recognizer configuration,
+model download and thread policy) is adapted from Closed Cluely
+(luffy-taro-106/closed-cluely), licensed under Apache-2.0.
+
+Murmur uses:
+- sherpa-onnx (k2-fsa), Apache-2.0: https://github.com/k2-fsa/sherpa-onnx
+- ONNX Runtime (Microsoft), MIT, bundled with sherpa-onnx
+- uiohook-napi (SnosMe), MIT: https://github.com/SnosMe/uiohook-napi
+- Electron, MIT: https://github.com/electron/electron
+Speech models (NVIDIA Parakeet TDT 0.6B v2 / v3) are downloaded by the user from
+the sherpa-onnx release and are covered by their own licenses (CC-BY-4.0).
+
+Silero VAD model (assets/models/silero_vad.onnx), MIT License, https://github.com/snakers4/silero-vad

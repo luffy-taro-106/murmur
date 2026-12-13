@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: mediastream:">
+  <title>Murmur</title>
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Murmur</span>
+    </div>
+    <nav>
+      <button data-page="home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-page="history"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 5v4h4"/></svg>History</button>
+      <button data-page="model"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5M15 2.5v2.5M9 19v2.5M15 19v2.5M2.5 9H5M2.5 15H5M19 9h2.5M19 15h2.5"/><path d="M9.5 9.5h5v5h-5z"/></svg>Model</button>
+      <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button data-page="setup" class="setup-link"><svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.6 3.5 7.4-8"/></svg>Setup checklist</button>
+      <div class="privacy"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.5v5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9v-5z"/></svg>Runs on this computer.<br>Audio never leaves it.</div>
+    </div>
+  </aside>
+  <main id="page" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="../shared/capture.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

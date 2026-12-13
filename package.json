@@ -1,0 +1,70 @@
+{
+  "name": "murmur",
+  "productName": "Murmur",
+  "version": "0.1.0",
+  "description": "Private voice dictation that runs on your laptop. Hold a key, speak, and your words are typed into whatever app you're in. Uses NVIDIA Parakeet locally through sherpa-onnx.",
+  "main": "src/main/main.js",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test/*.test.js",
+    "icons": "python3 scripts/make-icons.py",
+    "pack:mac": "electron-builder --mac --dir --arm64",
+    "build:mac": "electron-builder --mac dmg --arm64",
+    "build:win": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.2",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "dev.local.murmur",
+    "productName": "Murmur",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "assets/models/**",
+      "node_modules/sherpa-onnx-node/**",
+      "node_modules/sherpa-onnx-darwin-*/**",
+      "node_modules/sherpa-onnx-win-*/**",
+      "node_modules/sherpa-onnx-linux-*/**",
+      "node_modules/uiohook-napi/**"
+    ],
+    "mac": {
+      "icon": "assets/icon.png",
+      "identity": "-",
+      "category": "public.app-category.productivity",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Murmur listens to your microphone while you dictate.",
+        "NSAudioCaptureUsageDescription": "Murmur can type out audio playing on this Mac when you choose System audio as the source.",
+        "LSUIElement": true
+      }
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}
