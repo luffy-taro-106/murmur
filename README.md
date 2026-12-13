@@ -8,7 +8,7 @@ Speech-to-text runs **on your computer** with NVIDIA Parakeet TDT 0.6B through s
 
 - **Push-to-talk:** hold the key (Right Option on a Mac, Right Ctrl on Windows), talk, let go. The text is pasted where your cursor is.
 - **Hands-free:** double-tap the key, or press `Ctrl+Alt+Space` (`⌃⌥Space` on a Mac). Tap the key again, press the shortcut again, or click ■ on the bar to finish. `Esc` cancels.
-- **Two inputs, switchable any time** (`Ctrl+Alt+M`, the input menu on the floating bar, Settings → Audio, or the Home page). You can also pick which microphone to use:
+- **Two inputs, switchable any time** (`Ctrl+Alt+M`, the input menu on the floating bar, Settings → Audio, or the Home page), and you can pick which microphone:
   - **Microphone:** what you say.
   - **System audio:** sound playing on the laptop, like a video, a call or a lecture, captured inside the laptop the way Closed Cluely does it.
   - **Both** at once.
